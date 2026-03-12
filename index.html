@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>O Universo - Uma Viagem Cósmica</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    :root {
+        --star-color: #ffffff;
+        --nebula: #0a0a2e;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+        background: radial-gradient(circle at center, #0b0b2e 0%, #000000 100%);
+        color: #e0f0ff;
+        font-family: 'Segoe UI', sans-serif;
+        overflow: hidden;
+        height: 100vh;
+        position: relative;
+    }
+    
+    /* Fundo de estrelas */
+    #stars {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: transparent;
+        pointer-events: none;
+        z-index: 1;
+    }
+    
+    .header {
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        padding: 20px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 10;
+        background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+    }
+    
+    h1 {
+        font-size: 3.2rem;
+        font-weight: 900;
+        letter-spacing: 8px;
+        background: linear-gradient(90deg, #00ddff, #ff00cc, #00ddff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 30px rgba(0, 221, 255, 0.6);
+    }
+    
+    .info {
+        position: absolute;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(10, 10, 46, 0.85);
+        padding: 25px 40px;
+        border-radius: 20px;
+        max-width: 800px;
+        text-align: center;
+        box-shadow: 0 0 40px rgba(0, 221, 255, 0.3);
+        z-index: 10;
+        border: 1px solid rgba(0, 221, 255, 0.2);
+    }
+    
+    .fact {
+        font-size: 1.35rem;
+        line-height: 1.6;
+        margin-bottom: 15px;
+        opacity: 0;
+        transition: all 1.2s ease;
+    }
+    
+    .fact.active {
+        opacity: 1;
+    }
+    
+    .controls {
+        position: absolute;
+        bottom: 20px;
+        right: 30px;
+        display: flex;
+        gap: 15px;
+        z-index: 20;
+    }
+    
+    button {
+        background: rgba(255,255,255,0.1);
+        border: 2px solid #00ddff;
+        color: #00ddff;
+        padding: 12px 24px;
+        border-radius: 50px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        backdrop-filter: blur(10px);
+    }
+    
+    button:hover {
+        background: #00ddff;
+        color: #000;
+        transform: scale(1.1);
+    }
+    
+    .galaxy {
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(180,100,255,0.15) 0%, transparent 70%);
+        border-radius: 50%;
+        filter: blur(40px);
+        animation: rotateGalaxy 120s linear infinite;
+        z-index: 2;
+        opacity: 0.6;
+    }
+    
+    @keyframes rotateGalaxy {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    .title {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 6rem;
+        font-weight: 900;
+        opacity: 0.07;
+        letter-spacing: 20px;
+        white-space: nowrap;
+        z-index: 3;
+        pointer-events: none;
+        user-select: none;
+    }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="galaxy" style="top: 15%; left: 10%; animation-duration: 180s;"></div>
+<div class="galaxy" style="bottom: 20%; right: 15%; width: 450px; height: 450px; animation-duration: 250s; opacity: 0.4;"></div>
+
+<div class="header">
+    <h1>UNIVERSO</h1>
+    <div style="font-size:1.1rem; opacity:0.8;">Desde o Big Bang até o infinito</div>
+</div>
+
+<div class="title">COSMOS</div>
+
+<div class="info">
+    <p id="fact" class="fact active">O Universo tem cerca de 13,8 bilhões de anos e está se expandindo cada vez mais rápido.</p>
+</div>
+
+<div class="controls">
+    <button onclick="nextFact()">Próximo Fato</button>
+    <button onclick="toggleMusic()">♪ Música Cósmica</button>
+</div>
+
+<audio id="spaceMusic" loop>
+    <source src="https://assets.mixkit.co/sfx/preview/123/123.wav" type="audio/wav">
+</audio>
+
+<script>
+// Canvas de estrelas e partículas
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+
+let width, height;
+const stars = [];
+
+class Star {
+    constructor() {
+        this.reset();
+    }
+    reset() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.size = Math.random() * 2.5 + 0.5;
+        this.speed = Math.random() * 0.8 + 0.2;
+        this.opacity = Math.random() * 0.8 + 0.2;
+    }
+    update() {
+        this.y += this.speed;
+        if (this.y > height) this.reset();
+    }
+    draw() {
+        ctx.save();
+        ctx.globalAlpha = this.opacity;
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = '#a0f0ff';
+        ctx.fillRect(this.x, this.y, this.size, this.size);
+        
+        // brilho ocasional
+        if (Math.random() < 0.03) {
+            ctx.shadowBlur = 30;
+            ctx.fillRect(this.x-1, this.y-1, this.size+2, this.size+2);
+        }
+        ctx.restore();
+    }
+}
+
+function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
+}
+
+function animate() {
+    ctx.fillStyle = 'rgba(0, 0, 20, 0.15)';
+    ctx.fillRect(0, 0, width, height);
+    
+    for (let star of stars) {
+        star.update();
+        star.draw();
+    }
+    requestAnimationFrame(animate);
+}
+
+// Fatos sobre o Universo
+const facts = [
+    "O Universo tem cerca de <strong>13,8 bilhões de anos</strong>.",
+    "Existem mais de <strong>2 trilhões</strong> de galáxias no Universo observável.",
+    "O Sol viaja a <strong>828.000 km/h</strong> em torno do centro da Via Láctea.",
+    "A luz do Sol leva <strong>8 minutos e 20 segundos</strong> para chegar à Terra.",
+    "O buraco negro supermassivo no centro da Via Láctea se chama Sagitário A*.",
+    "O Universo está se expandindo e a taxa de expansão está <strong>aumentando</strong>.",
+    "Existem planetas com <strong>chuva de diamantes</strong> (Netuno e Urano).",
+    "Uma única supernova pode brilhar mais que <strong>uma galáxia inteira</strong> por semanas.",
+    "O maior vazio conhecido no Universo tem mais de <strong>1 bilhão de anos-luz</strong> de diâmetro.",
+    "Você é feito de <strong>pó de estrelas</strong> — os átomos do seu corpo foram forjados dentro de estrelas antigas."
+];
+
+let currentFact = 0;
+
+function showFact() {
+    const factEl = document.getElementById('fact');
+    factEl.style.opacity = 0;
+    
+    setTimeout(() => {
+        factEl.innerHTML = facts[currentFact];
+        factEl.style.opacity = 1;
+    }, 800);
+}
+
+function nextFact() {
+    currentFact = (currentFact + 1) % facts.length;
+    showFact();
+}
+
+// Música cósmica (usa um áudio público de ambiente espacial)
+function toggleMusic() {
+    const audio = document.getElementById('spaceMusic');
+    if (audio.paused) {
+        audio.play();
+    } else {
+        audio.pause();
+    }
+}
+
+// Inicialização
+window.onload = () => {
+    resize();
+    
+    // Criar 800 estrelas
+    for (let i = 0; i < 800; i++) {
+        stars.push(new Star());
+    }
+    
+    animate();
+    
+    // Troca automática de fatos a cada 9 segundos
+    setInterval(() => {
+        nextFact();
+    }, 9000);
+    
+    // Responsivo
+    window.addEventListener('resize', resize);
+};
+</script>
+
+</body>
+</html>
